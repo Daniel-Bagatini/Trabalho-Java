@@ -4,7 +4,6 @@
  */
 package comando;
 
-import comando.Comando;
 import comando.crud.Read;
 import javax.swing.JOptionPane;
 

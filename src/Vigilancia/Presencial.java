@@ -15,8 +15,8 @@ public class Presencial extends Vigilancia {
     private String posto;
     
     // Pessoa eh uma composicao do presencial
-    public Presencial(String nome, int idade, String CPF, String posto) {
-        this.pessoa = new Pessoa(nome, idade, CPF);
+    public Presencial(String nome, String CPF, String posto) {
+        this.pessoa = new Pessoa(nome, CPF);
         setPosto(posto);
     }
 
@@ -79,7 +79,6 @@ public String toString() {//##################nao esta mais em uso #############
            "Posto: " + this.posto + "\n" +
            "Nome do guarda: " + this.pessoa.getNome() + "\n" +
            "(CPF: " + this.pessoa.getCPF() + ")\n" +
-           "Idade: " + this.pessoa.getIdade() + " anos\n" +
            "--------------------------------------------------";
 }
 

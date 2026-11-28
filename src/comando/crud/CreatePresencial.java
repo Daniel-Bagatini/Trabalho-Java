@@ -4,8 +4,12 @@
  */
 package comando.crud;
 
+import DAO.DatabaseException;
+import DAO.HistoricoDAO;
+import DAO.PresencialDAO;
+import Vigilancia.Presencial;
 import comando.Comando;
-import javax.swing.JOptionPane;
+import java.time.LocalDate;
 
 /**
  *
@@ -13,11 +17,54 @@ import javax.swing.JOptionPane;
  */
 public class CreatePresencial implements Comando {
 
+    private final PresencialDAO presencialDAO = new PresencialDAO();
+    private final HistoricoDAO historicoDAO = new HistoricoDAO();
+
     @Override
     public void executar() {
-        while (true) {
-           JOptionPane.showMessageDialog(null, "Agr tem que mexer no banco, depois eu faço isso");
+        LocalDate data = Entrada.lerData("Digite a data da ocorrência");
+        if (data == null) {
             return;
+        }
+        String local = Entrada.lerTexto("Digite o local:");
+        if (local == null) {
+            return;
+        }
+        String ocorrencia = Entrada.lerTexto("Digite a ocorrência:");
+        if (ocorrencia == null) {
+            return;
+        }
+        String cpf = Entrada.lerTexto("CPF do guarda:");
+        if (cpf == null) {
+            return;
+        }
+
+        try {
+            // Se o guarda ja tem registro presencial, a ocorrência é vinculada a ele
+            Presencial presencial = presencialDAO.buscarPorCpfDoEnvolvido(cpf);
+            if (presencial != null) {
+                Entrada.aviso("Guarda ja cadastrado: " + presencial.getPessoa().getNome()
+                        + " - posto " + presencial.getPosto() + ". A ocorrência será vinculada a ele.");
+            } else {
+                String nome = Entrada.lerTexto("Nome do guarda:");
+                if (nome == null) {
+                    return;
+                }
+                String posto = Entrada.lerTexto("Posto de guarda:");
+                if (posto == null) {
+                    return;
+                }
+                presencial = new Presencial(nome, cpf, posto);
+                presencialDAO.salvar(presencial);
+            }
+
+            // O alertar monta a ocorrência completa e gera o Historico
+            presencial.alertar(data, local, ocorrencia);
+            historicoDAO.salvarComOrigem(presencial);
+
+            Entrada.sucesso("Ocorrência registrada com sucesso!\n\n" + presencial.getHistorico());
+        } catch (IllegalArgumentException | DatabaseException e) {
+            Entrada.erro("Erro ao registrar ocorrência presencial: " + e.getMessage());
         }
     }
 

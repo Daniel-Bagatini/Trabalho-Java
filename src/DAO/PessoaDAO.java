@@ -9,12 +9,14 @@ package DAO;
  * @author Daniel
  */
 import Vigilancia.Pessoa;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PessoaDAO implements DAO<Pessoa> {
-    // Simulando uma tabela/banco de dados em memória utilizando ArrayList
-    private final List<Pessoa> listPessoas = new ArrayList<>();
 
     // C - Create (Salvar uma nova pessoa)
     @Override
@@ -25,13 +27,32 @@ public class PessoaDAO implements DAO<Pessoa> {
         if (buscarPorCPF(pessoa.getCPF()) != null) {
             throw new DatabaseException("Ja existe uma pessoa cadastrada com o CPF: " + pessoa.getCPF());
         }
-        listPessoas.add(pessoa);
+        String sql = "INSERT INTO pessoa (cpf, nome) VALUES (?, ?)";
+        try (Connection con = ConexaoH2.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, pessoa.getCPF());
+            ps.setString(2, pessoa.getNome());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DatabaseException("Erro ao salvar pessoa: " + e.getMessage(), e);
+        }
     }
 
     // R - Read (Buscar todas as pessoas)
     @Override
     public List<Pessoa> buscarTodos() {
-        return new ArrayList<>(listPessoas); // Retorna uma cópia para proteger a lista original
+        List<Pessoa> pessoas = new ArrayList<>();
+        String sql = "SELECT cpf, nome FROM pessoa ORDER BY nome";
+        try (Connection con = ConexaoH2.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                pessoas.add(montar(rs));
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Erro ao buscar pessoas: " + e.getMessage(), e);
+        }
+        return pessoas;
     }
 
     // Mantido para compatibilidade com chamadas anteriores
@@ -44,12 +65,16 @@ public class PessoaDAO implements DAO<Pessoa> {
         if (cpf == null || cpf.trim().isEmpty()) {
             return null;
         }
-        for (Pessoa p : listPessoas) {
-            if (p.getCPF().equals(cpf.trim())) {
-                return p;
+        String sql = "SELECT cpf, nome FROM pessoa WHERE cpf = ?";
+        try (Connection con = ConexaoH2.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, cpf.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? montar(rs) : null; // Retorna null se não encontrar
             }
+        } catch (SQLException e) {
+            throw new DatabaseException("Erro ao buscar pessoa: " + e.getMessage(), e);
         }
-        return null; // Retorna null se não encontrar
     }
 
     @Override
@@ -68,14 +93,19 @@ public class PessoaDAO implements DAO<Pessoa> {
         if (pessoaAtualizada == null) {
             throw new IllegalArgumentException("Dados da pessoa atualizada não podem ser nulos.");
         }
-        Pessoa pessoaExistente = buscarPorCPF(cpfOriginal);
-        if (pessoaExistente == null) {
-            throw new DatabaseException("Pessoa com CPF " + cpfOriginal + " não encontrada para atualização.");
+        String sql = "UPDATE pessoa SET cpf = ?, nome = ? WHERE cpf = ?";
+        try (Connection con = ConexaoH2.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, pessoaAtualizada.getCPF());
+            ps.setString(2, pessoaAtualizada.getNome());
+            ps.setString(3, cpfOriginal.trim());
+            if (ps.executeUpdate() == 0) {
+                throw new DatabaseException("Pessoa com CPF " + cpfOriginal + " não encontrada para atualização.");
+            }
+            return true;
+        } catch (SQLException e) {
+            throw new DatabaseException("Erro ao atualizar pessoa: " + e.getMessage(), e);
         }
-        pessoaExistente.setNome(pessoaAtualizada.getNome());
-        pessoaExistente.setIdade(pessoaAtualizada.getIdade());
-        pessoaExistente.setCPF(pessoaAtualizada.getCPF());
-        return true;
     }
 
     // D - Delete (Apagar uma pessoa do sistema pelo CPF)
@@ -83,11 +113,20 @@ public class PessoaDAO implements DAO<Pessoa> {
         if (cpf == null || cpf.trim().isEmpty()) {
             throw new IllegalArgumentException("CPF não pode ser nulo ou vazio.");
         }
-        Pessoa p = buscarPorCPF(cpf);
-        if (p != null) {
-            listPessoas.remove(p);
-            return true;
+        String sql = "DELETE FROM pessoa WHERE cpf = ?";
+        try (Connection con = ConexaoH2.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, cpf.trim());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            if (ConexaoH2.violouChaveEstrangeira(e)) {
+                throw new DatabaseException("Não é possível apagar: a pessoa está vinculada a um registro presencial.", e);
+            }
+            throw new DatabaseException("Erro ao deletar pessoa: " + e.getMessage(), e);
         }
-        return false;
+    }
+
+    private Pessoa montar(ResultSet rs) throws SQLException {
+        return new Pessoa(rs.getString("nome"), rs.getString("cpf"));
     }
 }

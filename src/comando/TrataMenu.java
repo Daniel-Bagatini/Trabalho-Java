@@ -4,13 +4,21 @@
  */
 package comando;
 
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author 2025001594
  */
 public class TrataMenu {
     public static void setComando(Comando comando){
-        comando.executar();
+        try {
+            comando.executar();
+        } catch (NumberFormatException e) {
+            // evita que o programa pare se algum campo numerico receber texto
+            JOptionPane.showMessageDialog(null, "Valor inválido! Digite apenas números.",
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        }
     }
     
 }

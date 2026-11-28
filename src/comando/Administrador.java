@@ -3,11 +3,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package comando;
-
-import comando.Comando;
 import comando.TrataMenu;
 import comando.crud.Create;
 import comando.crud.Delete;
+import comando.crud.Entrada;
 import comando.crud.Read;
 import comando.crud.Update;
 import javax.swing.JOptionPane;
@@ -29,7 +28,7 @@ public class Administrador implements Comando {
 
             //sai do while sem validar a senha
             if (se == null) {
-                JOptionPane.showMessageDialog(null, "Operação cancelada, etornando.");
+                JOptionPane.showMessageDialog(null, "Operação cancelada, retornando.");
                 break;
             }
 
@@ -49,27 +48,17 @@ public class Administrador implements Comando {
         if (senhaValida == true) {
 
             while (true) {
-                String op = JOptionPane.showInputDialog(null, "======ADM======"
+                int opcao = Entrada.lerOpcao("======ADM======"
                         + "\n1 - Criar"
                         + "\n2 - Ver"
                         + "\n3 - Editar"
                         + "\n4 - Deletar"
                         + "\n\n0 ou Cancelar - Retornar");
 
-               if (op == null || op.equals("0")) {
-                JOptionPane.showMessageDialog(null, "Operação cancelada, retornando.");
-                return;
-            }
-               if (op.trim().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Aviso: Você não pode enviar um campo vazio. Tente novamente.");
-                continue; // Ignora o código abaixo e volta para o início do while
-            }
-                
-                int opcao = Integer.parseInt(op);
-                
-                
                 switch (opcao) {
-                     
+                    case 0:
+                        JOptionPane.showMessageDialog(null, "Operação cancelada, retornando.");
+                        return;
                     case 1:
                         TrataMenu.setComando(new Create());
                         break;
@@ -83,7 +72,7 @@ public class Administrador implements Comando {
                         TrataMenu.setComando(new Delete());
                         break;
                     default:
-                        System.out.println("NAO ENCOTRADO");
+                        Entrada.erro("Opção inválida.");
                 }
             }
         }

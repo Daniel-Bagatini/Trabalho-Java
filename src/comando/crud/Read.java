@@ -4,6 +4,8 @@
  */
 package comando.crud;
 
+import DAO.DatabaseException;
+import DAO.HistoricoDAO;
 import comando.Comando;
 import javax.swing.JOptionPane;
 
@@ -13,39 +15,36 @@ import javax.swing.JOptionPane;
  */
 public class Read implements Comando {
 
+    private final HistoricoDAO historicoDAO = new HistoricoDAO();
+
     @Override
     public void executar() {
         while (true) {
-            String op = JOptionPane.showInputDialog(null, "======Vizualizar Registros======"
+            int opcao = Entrada.lerOpcao("======Vizualizar Registros======"
                     + "\n1 - Remoto"
                     + "\n2 - Presencial"
-                    + "\n3 - Renoto e presencial"
+                    + "\n3 - Remoto e presencial"
                     + "\n\n0 ou Cancelar - Retornar");
 
-            if (op == null || op.equals("0")) {
-                JOptionPane.showMessageDialog(null, "Operação cancelada, retornando.");
-                return;
-            }
-
-            if (op.trim().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Aviso: Você não pode enviar um campo vazio. Tente novamente.");
-                continue;
-            }
-
-            int opcao = Integer.parseInt(op);
-
-            switch (opcao) {
-                case 1:
-                    JOptionPane.showMessageDialog(null, "Agr tem que mexer no banco, depois eu faço isso");
-                    break;
-                case 2:
-                    JOptionPane.showMessageDialog(null, "Agr tem que mexer no banco, depois eu faço isso");
-                    break;
-                case 3:
-                    JOptionPane.showMessageDialog(null, "Agr tem que mexer no banco, depois eu faço isso");
-
-                default:
-                    System.out.println("NAO ENCOTRADO");
+            try {
+                switch (opcao) {
+                    case 0:
+                        JOptionPane.showMessageDialog(null, "Operação cancelada, retornando.");
+                        return;
+                    case 1:
+                        Entrada.mostrarHistoricos("Registros remotos", historicoDAO.buscarRemotos());
+                        break;
+                    case 2:
+                        Entrada.mostrarHistoricos("Registros presenciais", historicoDAO.buscarPresenciais());
+                        break;
+                    case 3:
+                        Entrada.mostrarHistoricos("Todos os registros", historicoDAO.buscarTodos());
+                        break;
+                    default:
+                        Entrada.erro("Opção inválida.");
+                }
+            } catch (DatabaseException e) {
+                Entrada.erro(e.getMessage());
             }
         }
     }

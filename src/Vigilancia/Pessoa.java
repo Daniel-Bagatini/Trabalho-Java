@@ -12,12 +12,10 @@ import java.util.Objects;
  */
 public class Pessoa {
     private String nome;
-    private int idade;
     private String CPF;
 
-    public Pessoa(String nome, int idade, String CPF) {
+    public Pessoa(String nome, String CPF) {
         this.nome = nome;
-        this.idade = idade;
         this.CPF = CPF;
     }
 
@@ -30,17 +28,6 @@ public class Pessoa {
             throw new IllegalArgumentException("Nome inválido. Não pode ser nulo ou vazio.");
         }
         this.nome = nome;
-    }
-
-    public int getIdade() {
-        return idade;
-    }
-
-    public void setIdade(int idade) {
-        if (idade < 0 || idade > 150) {
-            throw new IllegalArgumentException("Idade inválida. Deve estar entre 0 e 150.");
-        }
-        this.idade = idade;
     }
 
     public String getCPF() {
@@ -58,7 +45,6 @@ public class Pessoa {
     public int hashCode() {
         int hash = 3;
         hash = 71 * hash + Objects.hashCode(this.nome);
-        hash = 71 * hash + this.idade;
         hash = 71 * hash + Objects.hashCode(this.CPF);
         return hash;
     }
@@ -75,9 +61,6 @@ public class Pessoa {
             return false;
         }
         final Pessoa other = (Pessoa) obj;
-        if (this.idade != other.idade) {
-            return false;
-        }
         if (!Objects.equals(this.nome, other.nome)) {
             return false;
         }
@@ -86,6 +69,6 @@ public class Pessoa {
 
     @Override
     public String toString() {
-        return "Pessoa{" + "nome=" + nome + ", idade=" + idade + ", CPF=" + CPF + '}';
+        return "Pessoa{" + "nome=" + nome + ", CPF=" + CPF + '}';
     }
 }

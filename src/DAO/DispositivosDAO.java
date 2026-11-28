@@ -5,12 +5,14 @@ package DAO;
  * @author Daniel
  */
 import Vigilancia.Dispositivos;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
 public class DispositivosDAO implements DAO<Dispositivos> {
-    // Banco de dados simulado em memória para os dispositivos
-    private final List<Dispositivos> bancoDispositivos = new ArrayList<>();
 
     // C - Create (Salvar)
     @Override
@@ -18,13 +20,36 @@ public class DispositivosDAO implements DAO<Dispositivos> {
         if (dispositivo == null) {
             throw new IllegalArgumentException("Dispositivo não pode ser nulo.");
         }
-        bancoDispositivos.add(dispositivo);
+        String sql = "INSERT INTO dispositivos (id_dispositivo, tipo_dispositivo, ligado) VALUES (?, ?, ?)";
+        try (Connection con = ConexaoH2.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, dispositivo.getIdDispositivo());
+            ps.setString(2, dispositivo.getTipoDispositivo());
+            ps.setBoolean(3, dispositivo.isLigado());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            if (ConexaoH2.violouChaveDuplicada(e)) {
+                throw new DatabaseException("Ja existe um dispositivo com o ID: " + dispositivo.getIdDispositivo(), e);
+            }
+            throw new DatabaseException("Erro ao salvar dispositivo: " + e.getMessage(), e);
+        }
     }
 
     // R - Read (Buscar todos)
     @Override
     public List<Dispositivos> buscarTodos() {
-        return new ArrayList<>(bancoDispositivos);
+        List<Dispositivos> dispositivos = new ArrayList<>();
+        String sql = "SELECT id_dispositivo, tipo_dispositivo, ligado FROM dispositivos ORDER BY id_dispositivo";
+        try (Connection con = ConexaoH2.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                dispositivos.add(montar(rs));
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Erro ao buscar dispositivos: " + e.getMessage(), e);
+        }
+        return dispositivos;
     }
 
     // R - Read (Buscar por ID do Dispositivo)
@@ -32,12 +57,16 @@ public class DispositivosDAO implements DAO<Dispositivos> {
         if (idDispositivo < 0) {
             return null;
         }
-        for (Dispositivos d : bancoDispositivos) {
-            if (d.getIdDispositivo() == idDispositivo) {
-                return d;
+        String sql = "SELECT id_dispositivo, tipo_dispositivo, ligado FROM dispositivos WHERE id_dispositivo = ?";
+        try (Connection con = ConexaoH2.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idDispositivo);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? montar(rs) : null; // Retorna null se não encontrar
             }
+        } catch (SQLException e) {
+            throw new DatabaseException("Erro ao buscar dispositivo: " + e.getMessage(), e);
         }
-        return null; // Retorna null se não encontrar
     }
 
     @Override
@@ -53,15 +82,51 @@ public class DispositivosDAO implements DAO<Dispositivos> {
         }
     }
 
-    // D - Delete (Apagar dispositivo do sistema pelo seu ID)
+    // U - Update (Atualizar tipo e estado do dispositivo)
+    public boolean atualizar(Dispositivos dispositivo) {
+        if (dispositivo == null) {
+            throw new IllegalArgumentException("Dispositivo não pode ser nulo.");
+        }
+        String sql = "UPDATE dispositivos SET tipo_dispositivo = ?, ligado = ? WHERE id_dispositivo = ?";
+        try (Connection con = ConexaoH2.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, dispositivo.getTipoDispositivo());
+            ps.setBoolean(2, dispositivo.isLigado());
+            ps.setInt(3, dispositivo.getIdDispositivo());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new DatabaseException("Erro ao atualizar dispositivo: " + e.getMessage(), e);
+        }
+    }
+
+    // D - Delete (Apagar dispositivo e os históricos registrados por ele)
     public boolean deletarPorId(int idDispositivo) {
         if (idDispositivo < 0) {
             throw new IllegalArgumentException("ID do dispositivo não pode ser negativo.");
         }
-        Dispositivos d = buscarPorIdDispositivo(idDispositivo);
-        if (d != null) {
-            return bancoDispositivos.remove(d);
+        String sqlHistoricos = "DELETE FROM historico WHERE id IN "
+                + "(SELECT id_historico FROM vigilancia_historico WHERE id_dispositivo = ?)";
+        String sqlDispositivo = "DELETE FROM dispositivos WHERE id_dispositivo = ?";
+        try (Connection con = ConexaoH2.getConexao()) {
+            con.setAutoCommit(false);
+            try (PreparedStatement psHist = con.prepareStatement(sqlHistoricos);
+                 PreparedStatement psDisp = con.prepareStatement(sqlDispositivo)) {
+                psHist.setInt(1, idDispositivo);
+                psHist.executeUpdate();
+                psDisp.setInt(1, idDispositivo);
+                boolean removido = psDisp.executeUpdate() > 0;
+                con.commit();
+                return removido;
+            } catch (SQLException e) {
+                con.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Erro ao deletar dispositivo: " + e.getMessage(), e);
         }
-        return false;
+    }
+
+    private Dispositivos montar(ResultSet rs) throws SQLException {
+        return new Dispositivos(rs.getString("tipo_dispositivo"), rs.getInt("id_dispositivo"), rs.getBoolean("ligado"));
     }
 }
