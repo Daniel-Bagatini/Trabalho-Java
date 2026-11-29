@@ -6,6 +6,10 @@ package DAO;
 
 import java.util.List;
 
+/**
+ *
+ * @author Henrique
+ */
 
 public interface DAO<T> {
 

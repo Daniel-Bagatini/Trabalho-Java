@@ -34,7 +34,7 @@ public class CreatePresencial implements Comando {
         if (ocorrencia == null) {
             return;
         }
-        String cpf = Entrada.lerTexto("CPF do guarda:");
+        String cpf = Entrada.lerCpf("CPF do guarda (Ex: 529.982.247-25):");
         if (cpf == null) {
             return;
         }

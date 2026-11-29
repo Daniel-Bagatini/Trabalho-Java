@@ -5,9 +5,8 @@
 package DAO;
 
 /**
- * Exceção personalizada para representar erros da camada de acesso a dados (DAO).
- * Estende RuntimeException para que a camada de Visão possa capturar e tratar
- * sem necessidade de throws obrigatório em cada método.
+ *
+ * @author Henrique
  */
 public class DatabaseException extends RuntimeException {
 

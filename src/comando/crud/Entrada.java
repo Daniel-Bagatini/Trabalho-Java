@@ -1,6 +1,7 @@
 package comando.crud;
 
 import Vigilancia.Historico;
+import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.time.LocalDate;
@@ -8,20 +9,24 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.List;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.event.AncestorEvent;
+import javax.swing.event.AncestorListener;
 
 /**
- * Leitura e validação das entradas das telas. Todos os métodos de leitura
- * retornam null quando o usuário clica em Cancelar.
+ * 
  *
  * @author Daniel
  */
 public final class Entrada {
 
-    public static final DateTimeFormatter FORMATADOR =
-            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
+    public static final DateTimeFormatter FORMATADOR
+            = DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
     private static final LocalDate DATA_MINIMA = LocalDate.of(1943, 1, 1);
 
     private Entrada() {
@@ -58,6 +63,52 @@ public final class Entrada {
                 erro("Digite um número inteiro válido.");
             }
         }
+    }
+
+    // Lê um CPF válido e devolve só os 11 dígitos (ex: 52998224725)
+    public static String lerCpf(String mensagem) {
+        while (true) {
+            String valor = lerTexto(mensagem);
+            if (valor == null) {
+                return null;
+            }
+            if (cpfValido(valor)) {
+                return valor.replaceAll("\\D", ""); // replaceAll serve para trocar caracteres, ent eu posso iserir com ou sem . ou -
+            }
+            erro("CPF inválido! Digite os 11 números, com ou sem pontos e traço.");
+        }
+    }
+
+    //### esse trecho eu fiz com ia, nao consegui descobrir como fazer sem 
+    // Confere o formato e os dois dígitos verificadores do CPF
+    public static boolean cpfValido(String cpf) {
+        if (cpf == null) {
+            return false;
+        }
+        // Só pode ter números, pontos, traço e espaços
+        if (!cpf.trim().matches("[\\d.\\-\\s]+")) {
+            return false;
+        }
+        String n = cpf.replaceAll("\\D", "");
+        // Precisa ter 11 dígitos e não pode ser tudo igual - essa verificacao completa com a de baixo, ja eh um modelo pronto.
+        if (n.length() != 11 || n.matches("(\\d)\\1{10}")) {
+            return false;
+        }
+        for (int pos = 9; pos <= 10; pos++) {
+            int soma = 0;
+            for (int i = 0; i < pos; i++) {
+                soma += (n.charAt(i) - '0') * (pos + 1 - i);
+            }
+
+            //metodo de verificacao de um cpf peguei pronto --------------
+            int resto = soma % 11;
+            int digito = resto < 2 ? 0 : 11 - resto;
+            if (digito != n.charAt(pos) - '0') {
+                return false;
+            }
+            //-----------------------------------------------------------
+        }
+        return true;
     }
 
     // Lê uma data dd/MM/yyyy entre 01/01/1943 e hoje
@@ -105,6 +156,62 @@ public final class Entrada {
             aviso("Nenhum registro encontrado.");
             return;
         }
+        JOptionPane.showMessageDialog(null, listaComRolagem(historicos), titulo, JOptionPane.PLAIN_MESSAGE);
+    }
+
+    // Mostra a lista de históricos e, na mesma janela, a caixa para digitar o ID
+    public static Integer lerIdComLista(String titulo, String mensagem, List<Historico> historicos) {
+        JTextField campo = new JTextField();
+        // Coloca o cursor na caixa de texto assim que a janela abre
+        campo.addAncestorListener(new AncestorListener() {
+            @Override
+            public void ancestorAdded(AncestorEvent e) {
+                campo.requestFocusInWindow();
+            }
+
+            @Override
+            public void ancestorRemoved(AncestorEvent e) {
+            }
+
+            @Override
+            public void ancestorMoved(AncestorEvent e) {
+            }
+        });
+
+        JPanel entrada = new JPanel(new BorderLayout(0, 5));
+        entrada.add(new JLabel(mensagem), BorderLayout.NORTH);
+        entrada.add(campo, BorderLayout.CENTER);
+
+        JPanel painel = new JPanel(new BorderLayout(0, 10));
+        painel.add(listaComRolagem(historicos), BorderLayout.CENTER);
+        painel.add(entrada, BorderLayout.SOUTH);
+
+        while (true) {
+            int resposta = JOptionPane.showConfirmDialog(null, painel, titulo,
+                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+            if (resposta != JOptionPane.OK_OPTION) {
+                return null;
+            }
+            String valor = campo.getText().trim();
+            if (valor.isEmpty()) {
+                aviso("Você não pode enviar um campo vazio. Tente novamente.");
+                continue;
+            }
+            try {
+                int id = Integer.parseInt(valor);
+                if (id >= 0) {
+                    return id;
+                }
+                erro("O ID não pode ser negativo.");
+            } catch (NumberFormatException e) {
+                erro("Digite um número inteiro válido.");
+            }
+            campo.selectAll();
+        }
+    }
+
+    // Monta a área de texto com rolagem usada pelas listas de históricos
+    private static JScrollPane listaComRolagem(List<Historico> historicos) {
         StringBuilder texto = new StringBuilder();
         for (Historico h : historicos) {
             texto.append(h).append("--------------------------------------------------\n");
@@ -115,7 +222,7 @@ public final class Entrada {
         area.setCaretPosition(0);
         JScrollPane rolagem = new JScrollPane(area);
         rolagem.setPreferredSize(new Dimension(500, 350));
-        JOptionPane.showMessageDialog(null, rolagem, titulo, JOptionPane.PLAIN_MESSAGE);
+        return rolagem;
     }
 
     public static void aviso(String mensagem) {

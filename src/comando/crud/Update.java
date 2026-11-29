@@ -27,9 +27,8 @@ public class Update implements Comando {
                 Entrada.aviso("Nenhum registro cadastrado para editar.");
                 return;
             }
-            Entrada.mostrarHistoricos("Registros cadastrados", historicos);
-
-            Integer id = Entrada.lerInteiro("Digite o ID do histórico que deseja editar:", 0, Integer.MAX_VALUE);
+            Integer id = Entrada.lerIdComLista("Editar registro",
+                    "Digite o ID do histórico que deseja editar:", historicos);
             if (id == null) {
                 return;
             }

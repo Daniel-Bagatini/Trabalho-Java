@@ -27,9 +27,8 @@ public class Delete implements Comando {
                 Entrada.aviso("Nenhum histórico cadastrado para deletar.");
                 return;
             }
-            Entrada.mostrarHistoricos("Registros cadastrados", historicos);
-
-            Integer id = Entrada.lerInteiro("Digite o ID do histórico que você deseja deletar:", 0, Integer.MAX_VALUE);
+            Integer id = Entrada.lerIdComLista("Deletar registro",
+                    "Digite o ID do histórico que você deseja deletar:", historicos);
             if (id == null) {
                 return;
             }

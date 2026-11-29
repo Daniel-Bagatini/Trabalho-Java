@@ -8,6 +8,11 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+/**
+ *
+ * @author Daniel
+ */
+
 public final class ConexaoH2 {
 
     private static final String URL = "jdbc:h2:./banco/vigilancia";
