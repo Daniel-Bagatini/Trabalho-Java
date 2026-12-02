@@ -7,11 +7,11 @@ package comando.crud;
 import DAO.DatabaseException;
 import Vigilancia.Historico;
 import comando.Comando;
+import facade.VigilanciaFacade;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.swing.JOptionPane;
-import repository.HistoricoRepository;
 
 /**
  *
@@ -19,7 +19,7 @@ import repository.HistoricoRepository;
  */
 public class Read implements Comando {
 
-    private final HistoricoRepository historicoRepository = new HistoricoRepository();
+    private final VigilanciaFacade vigilanciaFacade = new VigilanciaFacade();
 
     @Override
     public void executar() {
@@ -37,13 +37,13 @@ public class Read implements Comando {
                         JOptionPane.showMessageDialog(null, "Operação cancelada, retornando.");
                         return;
                     case 1:
-                        Entrada.mostrarHistoricos("Registros remotos", historicoRepository.buscarRemotos());
+                        Entrada.mostrarHistoricos("Registros remotos", vigilanciaFacade.buscarHistoricosRemotos());
                         break;
                     case 2:
-                        Entrada.mostrarHistoricos("Registros presenciais", historicoRepository.buscarPresenciais());
+                        Entrada.mostrarHistoricos("Registros presenciais", vigilanciaFacade.buscarHistoricosPresenciais());
                         break;
                     case 3:
-                        Entrada.mostrarHistoricos("Todos os registros", historicoRepository.buscarTodos());
+                        Entrada.mostrarHistoricos("Todos os registros", vigilanciaFacade.buscarHistoricos());
                         break;
                     case 4:
                         filtrarPorLocal();
@@ -67,7 +67,7 @@ public class Read implements Comando {
         // Predicate = função que recebe um Historico e devolve true/false
         Predicate<Historico> noLocal = h -> h.getLocal().toLowerCase().contains(local.toLowerCase());
 
-        List<Historico> filtrados = historicoRepository.buscarTodos().stream()
+        List<Historico> filtrados = vigilanciaFacade.buscarHistoricos().stream()
                 .filter(noLocal)
                 .collect(Collectors.toList());
 

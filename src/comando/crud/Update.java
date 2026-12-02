@@ -7,9 +7,9 @@ package comando.crud;
 import DAO.DatabaseException;
 import Vigilancia.Historico;
 import comando.Comando;
+import facade.VigilanciaFacade;
 import java.time.LocalDate;
 import java.util.List;
-import repository.HistoricoRepository;
 
 /**
  *
@@ -17,12 +17,12 @@ import repository.HistoricoRepository;
  */
 public class Update implements Comando {
 
-    private final HistoricoRepository historicoRepository = new HistoricoRepository();
+    private final VigilanciaFacade vigilanciaFacade = new VigilanciaFacade();
 
     @Override
     public void executar() {
         try {
-            List<Historico> historicos = historicoRepository.buscarTodos();
+            List<Historico> historicos = vigilanciaFacade.buscarHistoricos();
             if (historicos.isEmpty()) {
                 Entrada.aviso("Nenhum registro cadastrado para editar.");
                 return;
@@ -32,7 +32,7 @@ public class Update implements Comando {
             if (id == null) {
                 return;
             }
-            Historico historico = historicoRepository.buscarPorId(id);
+            Historico historico = vigilanciaFacade.buscarHistoricoPorId(id);
             if (historico == null) {
                 Entrada.erro("Histórico com o ID " + id + " não foi encontrado.");
                 return;
@@ -75,7 +75,7 @@ public class Update implements Comando {
                     return;
             }
 
-            historicoRepository.atualizar(historico);
+            vigilanciaFacade.atualizarHistorico(historico);
             Entrada.sucesso("Registro atualizado!\n\n" + historico);
         } catch (IllegalArgumentException | DatabaseException e) {
             Entrada.erro("Erro ao editar: " + e.getMessage());

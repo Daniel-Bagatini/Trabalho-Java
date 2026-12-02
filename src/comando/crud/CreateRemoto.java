@@ -7,9 +7,8 @@ package comando.crud;
 import DAO.DatabaseException;
 import Vigilancia.Dispositivos;
 import comando.Comando;
+import facade.VigilanciaFacade;
 import java.time.LocalDate;
-import repository.DispositivosRepository;
-import repository.HistoricoRepository;
 
 /**
  *
@@ -17,8 +16,7 @@ import repository.HistoricoRepository;
  */
 public class CreateRemoto implements Comando {
 
-    private final DispositivosRepository dispositivosRepository = new DispositivosRepository();
-    private final HistoricoRepository historicoRepository = new HistoricoRepository();
+    private final VigilanciaFacade vigilanciaFacade = new VigilanciaFacade();
 
     @Override
     public void executar() {
@@ -41,7 +39,7 @@ public class CreateRemoto implements Comando {
 
         try {
             // Se o dispositivo ja existe no banco, a ocorrência é vinculada a ele
-            Dispositivos dispositivo = dispositivosRepository.buscarPorIdDispositivo(id);
+            Dispositivos dispositivo = vigilanciaFacade.buscarDispositivo(id);
             if (dispositivo != null) {
                 Entrada.aviso("Dispositivo ja cadastrado: " + dispositivo.getTipoDispositivo()
                         + " (ID " + id + "). A ocorrência será vinculada a ele.");
@@ -51,12 +49,10 @@ public class CreateRemoto implements Comando {
                     return;
                 }
                 dispositivo = new Dispositivos(tipo, id, true);
-                dispositivosRepository.salvar(dispositivo);
+                vigilanciaFacade.salvarDispositivo(dispositivo);
             }
 
-            // O alertar monta a ocorrência completa e gera o Historico
-            dispositivo.alertar(data, local, ocorrencia);
-            historicoRepository.salvarComOrigem(dispositivo);
+            vigilanciaFacade.registrarOcorrencia(dispositivo, data, local, ocorrencia);
 
             Entrada.sucesso("Ocorrência registrada com sucesso!\n\n" + dispositivo.getHistorico());
         } catch (IllegalArgumentException | DatabaseException e) {
