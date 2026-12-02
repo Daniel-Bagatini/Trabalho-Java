@@ -1,6 +1,6 @@
 package comando.crud;
 
-import Vigilancia.Historico;
+import dto.HistoricoDTO;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -152,7 +152,7 @@ public final class Entrada {
     }
 
     // Mostra uma lista de históricos em uma área com rolagem
-    public static void mostrarHistoricos(String titulo, List<Historico> historicos) {
+    public static void mostrarHistoricos(String titulo, List<HistoricoDTO> historicos) {
         if (historicos.isEmpty()) {
             aviso("Nenhum registro encontrado.");
             return;
@@ -161,7 +161,7 @@ public final class Entrada {
     }
 
     // Mostra a lista de históricos e, na mesma janela, a caixa para digitar o ID
-    public static Integer lerIdComLista(String titulo, String mensagem, List<Historico> historicos) {
+    public static Integer lerIdComLista(String titulo, String mensagem, List<HistoricoDTO> historicos) {
         JTextField campo = new JTextField();
         // Coloca o cursor na caixa de texto assim que a janela abre
         campo.addAncestorListener(new AncestorListener() {
@@ -212,7 +212,7 @@ public final class Entrada {
     }
 
     // Monta a área de texto com rolagem usada pelas listas de históricos
-    private static JScrollPane listaComRolagem(List<Historico> historicos) {
+    private static JScrollPane listaComRolagem(List<HistoricoDTO> historicos) {
         String texto = historicos.stream()
                 .map(h -> h + "--------------------------------------------------\n")
                 .collect(Collectors.joining());
