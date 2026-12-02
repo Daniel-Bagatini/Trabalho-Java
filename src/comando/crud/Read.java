@@ -5,7 +5,11 @@
 package comando.crud;
 
 import DAO.DatabaseException;
+import Vigilancia.Historico;
 import comando.Comando;
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import javax.swing.JOptionPane;
 import repository.HistoricoRepository;
 
@@ -24,6 +28,7 @@ public class Read implements Comando {
                     + "\n1 - Remoto"
                     + "\n2 - Presencial"
                     + "\n3 - Remoto e presencial"
+                    + "\n4 - Filtrar por local"
                     + "\n\n0 ou Cancelar - Retornar");
 
             try {
@@ -40,6 +45,9 @@ public class Read implements Comando {
                     case 3:
                         Entrada.mostrarHistoricos("Todos os registros", historicoRepository.buscarTodos());
                         break;
+                    case 4:
+                        filtrarPorLocal();
+                        break;
                     default:
                         Entrada.erro("Opção inválida.");
                 }
@@ -47,5 +55,22 @@ public class Read implements Comando {
                 Entrada.erro(e.getMessage());
             }
         }
+    }
+
+    // Mostra só os históricos cujo local contém o texto digitado
+    private void filtrarPorLocal() {
+        String local = Entrada.lerTexto("Digite o local (ou parte dele):");
+        if (local == null) {
+            return;
+        }
+
+        // Predicate = função que recebe um Historico e devolve true/false
+        Predicate<Historico> noLocal = h -> h.getLocal().toLowerCase().contains(local.toLowerCase());
+
+        List<Historico> filtrados = historicoRepository.buscarTodos().stream()
+                .filter(noLocal)
+                .collect(Collectors.toList());
+
+        Entrada.mostrarHistoricos("Registros com local: " + local, filtrados);
     }
 }
