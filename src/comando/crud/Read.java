@@ -5,9 +5,9 @@
 package comando.crud;
 
 import DAO.DatabaseException;
-import DAO.HistoricoDAO;
 import comando.Comando;
 import javax.swing.JOptionPane;
+import repository.HistoricoRepository;
 
 /**
  *
@@ -15,7 +15,7 @@ import javax.swing.JOptionPane;
  */
 public class Read implements Comando {
 
-    private final HistoricoDAO historicoDAO = new HistoricoDAO();
+    private final HistoricoRepository historicoRepository = new HistoricoRepository();
 
     @Override
     public void executar() {
@@ -32,13 +32,13 @@ public class Read implements Comando {
                         JOptionPane.showMessageDialog(null, "Operação cancelada, retornando.");
                         return;
                     case 1:
-                        Entrada.mostrarHistoricos("Registros remotos", historicoDAO.buscarRemotos());
+                        Entrada.mostrarHistoricos("Registros remotos", historicoRepository.buscarRemotos());
                         break;
                     case 2:
-                        Entrada.mostrarHistoricos("Registros presenciais", historicoDAO.buscarPresenciais());
+                        Entrada.mostrarHistoricos("Registros presenciais", historicoRepository.buscarPresenciais());
                         break;
                     case 3:
-                        Entrada.mostrarHistoricos("Todos os registros", historicoDAO.buscarTodos());
+                        Entrada.mostrarHistoricos("Todos os registros", historicoRepository.buscarTodos());
                         break;
                     default:
                         Entrada.erro("Opção inválida.");

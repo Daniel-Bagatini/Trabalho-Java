@@ -5,11 +5,11 @@
 package comando.crud;
 
 import DAO.DatabaseException;
-import DAO.HistoricoDAO;
-import DAO.PresencialDAO;
 import Vigilancia.Presencial;
 import comando.Comando;
 import java.time.LocalDate;
+import repository.HistoricoRepository;
+import repository.PresencialRepository;
 
 /**
  *
@@ -17,8 +17,8 @@ import java.time.LocalDate;
  */
 public class CreatePresencial implements Comando {
 
-    private final PresencialDAO presencialDAO = new PresencialDAO();
-    private final HistoricoDAO historicoDAO = new HistoricoDAO();
+    private final PresencialRepository presencialRepository = new PresencialRepository();
+    private final HistoricoRepository historicoRepository = new HistoricoRepository();
 
     @Override
     public void executar() {
@@ -41,7 +41,7 @@ public class CreatePresencial implements Comando {
 
         try {
             // Se o guarda ja tem registro presencial, a ocorrência é vinculada a ele
-            Presencial presencial = presencialDAO.buscarPorCpfDoEnvolvido(cpf);
+            Presencial presencial = presencialRepository.buscarPorCpfDoEnvolvido(cpf);
             if (presencial != null) {
                 Entrada.aviso("Guarda ja cadastrado: " + presencial.getPessoa().getNome()
                         + " - posto " + presencial.getPosto() + ". A ocorrência será vinculada a ele.");
@@ -55,12 +55,12 @@ public class CreatePresencial implements Comando {
                     return;
                 }
                 presencial = new Presencial(nome, cpf, posto);
-                presencialDAO.salvar(presencial);
+                presencialRepository.salvar(presencial);
             }
 
             // O alertar monta a ocorrência completa e gera o Historico
             presencial.alertar(data, local, ocorrencia);
-            historicoDAO.salvarComOrigem(presencial);
+            historicoRepository.salvarComOrigem(presencial);
 
             Entrada.sucesso("Ocorrência registrada com sucesso!\n\n" + presencial.getHistorico());
         } catch (IllegalArgumentException | DatabaseException e) {
