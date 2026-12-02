@@ -5,8 +5,8 @@
 package comando.crud;
 
 import DAO.DatabaseException;
-import Vigilancia.Historico;
 import comando.Comando;
+import dto.HistoricoDTO;
 import facade.VigilanciaFacade;
 import java.util.List;
 import java.util.function.Predicate;
@@ -65,9 +65,9 @@ public class Read implements Comando {
         }
 
         // Predicate = função que recebe um Historico e devolve true/false
-        Predicate<Historico> noLocal = h -> h.getLocal().toLowerCase().contains(local.toLowerCase());
+        Predicate<HistoricoDTO> noLocal = h -> h.getLocal().toLowerCase().contains(local.toLowerCase());
 
-        List<Historico> filtrados = vigilanciaFacade.buscarHistoricos().stream()
+        List<HistoricoDTO> filtrados = vigilanciaFacade.buscarHistoricos().stream()
                 .filter(noLocal)
                 .collect(Collectors.toList());
 

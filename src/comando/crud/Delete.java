@@ -7,6 +7,7 @@ package comando.crud;
 import DAO.DatabaseException;
 import Vigilancia.Historico;
 import comando.Comando;
+import dto.HistoricoDTO;
 import facade.VigilanciaFacade;
 import java.util.List;
 import javax.swing.JOptionPane;
@@ -22,7 +23,7 @@ public class Delete implements Comando {
     @Override
     public void executar() {
         try {
-            List<Historico> historicos = vigilanciaFacade.buscarHistoricos();
+            List<HistoricoDTO> historicos = vigilanciaFacade.buscarHistoricos();
             if (historicos.isEmpty()) {
                 Entrada.aviso("Nenhum histórico cadastrado para deletar.");
                 return;

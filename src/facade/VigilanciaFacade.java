@@ -4,8 +4,10 @@ import Vigilancia.Dispositivos;
 import Vigilancia.Historico;
 import Vigilancia.Presencial;
 import Vigilancia.Vigilancia;
+import dto.HistoricoDTO;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 import repository.DispositivosRepository;
 import repository.HistoricoRepository;
 import repository.PresencialRepository;
@@ -37,16 +39,23 @@ public class VigilanciaFacade {
         historicoRepository.salvarComOrigem(origem);
     }
 
-    public List<Historico> buscarHistoricos() {
-        return historicoRepository.buscarTodos();
+    // As listagens devolvem DTO: a tela só lê, quem altera usa a entidade
+    public List<HistoricoDTO> buscarHistoricos() {
+        return paraDTO(historicoRepository.buscarTodos());
     }
 
-    public List<Historico> buscarHistoricosRemotos() {
-        return historicoRepository.buscarRemotos();
+    public List<HistoricoDTO> buscarHistoricosRemotos() {
+        return paraDTO(historicoRepository.buscarRemotos());
     }
 
-    public List<Historico> buscarHistoricosPresenciais() {
-        return historicoRepository.buscarPresenciais();
+    public List<HistoricoDTO> buscarHistoricosPresenciais() {
+        return paraDTO(historicoRepository.buscarPresenciais());
+    }
+
+    private List<HistoricoDTO> paraDTO(List<Historico> historicos) {
+        return historicos.stream()
+                .map(HistoricoDTO::new)
+                .collect(Collectors.toList());
     }
 
     public Historico buscarHistoricoPorId(int id) {
