@@ -5,11 +5,11 @@
 package comando.crud;
 
 import DAO.DatabaseException;
-import DAO.HistoricoDAO;
 import Vigilancia.Historico;
 import comando.Comando;
 import java.util.List;
 import javax.swing.JOptionPane;
+import repository.HistoricoRepository;
 
 /**
  *
@@ -17,12 +17,12 @@ import javax.swing.JOptionPane;
  */
 public class Delete implements Comando {
 
-    private final HistoricoDAO historicoDAO = new HistoricoDAO();
+    private final HistoricoRepository historicoRepository = new HistoricoRepository();
 
     @Override
     public void executar() {
         try {
-            List<Historico> historicos = historicoDAO.buscarTodos();
+            List<Historico> historicos = historicoRepository.buscarTodos();
             if (historicos.isEmpty()) {
                 Entrada.aviso("Nenhum histórico cadastrado para deletar.");
                 return;
@@ -32,7 +32,7 @@ public class Delete implements Comando {
             if (id == null) {
                 return;
             }
-            Historico historico = historicoDAO.buscarPorId(id);
+            Historico historico = historicoRepository.buscarPorId(id);
             if (historico == null) {
                 Entrada.erro("Histórico com o ID " + id + " não foi encontrado.");
                 return;
@@ -46,7 +46,7 @@ public class Delete implements Comando {
             }
 
             // O dispositivo / guarda continua cadastrado; só o histórico é apagado
-            if (historicoDAO.deletarPorId(id)) {
+            if (historicoRepository.deletarPorId(id)) {
                 Entrada.sucesso("Histórico deletado do sistema!");
             } else {
                 Entrada.erro("Histórico com o ID " + id + " não foi encontrado no banco.");

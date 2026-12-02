@@ -5,11 +5,11 @@
 package comando.crud;
 
 import DAO.DatabaseException;
-import DAO.DispositivosDAO;
-import DAO.HistoricoDAO;
 import Vigilancia.Dispositivos;
 import comando.Comando;
 import java.time.LocalDate;
+import repository.DispositivosRepository;
+import repository.HistoricoRepository;
 
 /**
  *
@@ -17,8 +17,8 @@ import java.time.LocalDate;
  */
 public class CreateRemoto implements Comando {
 
-    private final DispositivosDAO dispositivosDAO = new DispositivosDAO();
-    private final HistoricoDAO historicoDAO = new HistoricoDAO();
+    private final DispositivosRepository dispositivosRepository = new DispositivosRepository();
+    private final HistoricoRepository historicoRepository = new HistoricoRepository();
 
     @Override
     public void executar() {
@@ -41,7 +41,7 @@ public class CreateRemoto implements Comando {
 
         try {
             // Se o dispositivo ja existe no banco, a ocorrência é vinculada a ele
-            Dispositivos dispositivo = dispositivosDAO.buscarPorIdDispositivo(id);
+            Dispositivos dispositivo = dispositivosRepository.buscarPorIdDispositivo(id);
             if (dispositivo != null) {
                 Entrada.aviso("Dispositivo ja cadastrado: " + dispositivo.getTipoDispositivo()
                         + " (ID " + id + "). A ocorrência será vinculada a ele.");
@@ -51,12 +51,12 @@ public class CreateRemoto implements Comando {
                     return;
                 }
                 dispositivo = new Dispositivos(tipo, id, true);
-                dispositivosDAO.salvar(dispositivo);
+                dispositivosRepository.salvar(dispositivo);
             }
 
             // O alertar monta a ocorrência completa e gera o Historico
             dispositivo.alertar(data, local, ocorrencia);
-            historicoDAO.salvarComOrigem(dispositivo);
+            historicoRepository.salvarComOrigem(dispositivo);
 
             Entrada.sucesso("Ocorrência registrada com sucesso!\n\n" + dispositivo.getHistorico());
         } catch (IllegalArgumentException | DatabaseException e) {
