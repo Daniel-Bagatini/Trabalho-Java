@@ -92,7 +92,11 @@ public class Dispositivos extends Vigilancia {
                                     "\nTipo dispositivo: " + this.tipoDispositivo;
 
         // Cria o objeto histórico com os dados da Main + os dados locais
-        Historico novoHistorico = new Historico(data, local, ocorrenciaCompleta);
+        Historico novoHistorico = new Historico.HistoricoBuilder()
+                .data(data)
+                .local(local)
+                .ocorrencia(ocorrenciaCompleta)
+                .build();
 
         this.setHistorico(novoHistorico); // Salvar na classe mae
     }

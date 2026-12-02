@@ -180,8 +180,11 @@ public class HistoricoDAO implements DAO<Historico> {
     }
 
     private Historico montar(ResultSet rs) throws SQLException {
-        Historico h = new Historico(rs.getObject("data", LocalDate.class), rs.getString("local"), rs.getString("ocorrencia"));
-        h.setId((int) rs.getLong("id"));
-        return h;
+        return new Historico.HistoricoBuilder()
+                .id((int) rs.getLong("id"))
+                .data(rs.getObject("data", LocalDate.class))
+                .local(rs.getString("local"))
+                .ocorrencia(rs.getString("ocorrencia"))
+                .build();
     }
 }
