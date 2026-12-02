@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.List;
+import java.util.stream.Collectors;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -212,11 +213,10 @@ public final class Entrada {
 
     // Monta a área de texto com rolagem usada pelas listas de históricos
     private static JScrollPane listaComRolagem(List<Historico> historicos) {
-        StringBuilder texto = new StringBuilder();
-        for (Historico h : historicos) {
-            texto.append(h).append("--------------------------------------------------\n");
-        }
-        JTextArea area = new JTextArea(texto.toString());
+        String texto = historicos.stream()
+                .map(h -> h + "--------------------------------------------------\n")
+                .collect(Collectors.joining());
+        JTextArea area = new JTextArea(texto);
         area.setEditable(false);
         area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         area.setCaretPosition(0);
