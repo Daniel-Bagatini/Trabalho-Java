@@ -73,14 +73,14 @@ public class Presencial extends Vigilancia {
         return Objects.equals(this.pessoa, other.pessoa);
     }
 
-    @Override
-public String toString() {//##################nao esta mais em uso ####################
-    return "--------------------------------------------------\n" +"\nto string presecial" +
-           "Posto: " + this.posto + "\n" +
-           "Nome do guarda: " + this.pessoa.getNome() + "\n" +
-           "(CPF: " + this.pessoa.getCPF() + ")\n" +
-           "--------------------------------------------------";
-}
+//    @Override
+//public String toString() {//##################nao esta mais em uso ####################
+//    return "--------------------------------------------------\n" +"\nto string presecial" +
+//           "Posto: " + this.posto + "\n" +
+//           "Nome do guarda: " + this.pessoa.getNome() + "\n" +
+//           "(CPF: " + this.pessoa.getCPF() + ")\n" +
+//           "--------------------------------------------------";
+//}
 
     @Override
     public void alertar(java.time.LocalDate data, String local, String descricaoOcorrencia) {
@@ -91,7 +91,11 @@ public String toString() {//##################nao esta mais em uso #############
                                     "\n(CPF: " + this.pessoa.getCPF() + ")";
 
         // Cria o objeto histórico com os dados da Main + os dados locais
-        Historico novoHistorico = new Historico(data, local, ocorrenciaCompleta);
+        Historico novoHistorico = new Historico.HistoricoBuilder()
+                .data(data)
+                .local(local)
+                .ocorrencia(ocorrenciaCompleta)
+                .build();
 
         this.setHistorico(novoHistorico); // Salvar na classe mae
     } 

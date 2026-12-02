@@ -19,11 +19,15 @@ public class Historico {
 
     private static int contadorId = 0;
 
-    public Historico(LocalDate data, String local, String ocorrencia) {
-        this.id = contadorId++;
-        this.data = data;
-        this.local = local;
-        this.ocorrencia = ocorrencia;
+    private Historico(HistoricoBuilder builder) {
+        if (builder.id >= 0) {
+            this.id = builder.id;
+        } else {
+            this.id = contadorId++;
+        }
+        setData(builder.data);
+        setLocal(builder.local);
+        setOcorrencia(builder.ocorrencia);
     }
 
     public int getId() {
@@ -118,5 +122,37 @@ public class Historico {
         }
         // Pega o DayOfWeek do Java e joga no método 'de' do enum
         return diaSemana.de(this.data.getDayOfWeek());
+    }
+
+    public static class HistoricoBuilder {
+
+        private int id = -1; // -1 = nao informado
+        private LocalDate data;
+        private String local;
+        private String ocorrencia;
+
+        public HistoricoBuilder id(int id) {
+            this.id = id;
+            return this;
+        }
+
+        public HistoricoBuilder data(LocalDate data) {
+            this.data = data;
+            return this;
+        }
+
+        public HistoricoBuilder local(String local) {
+            this.local = local;
+            return this;
+        }
+
+        public HistoricoBuilder ocorrencia(String ocorrencia) {
+            this.ocorrencia = ocorrencia;
+            return this;
+        }
+
+        public Historico build() {
+            return new Historico(this);
+        }
     }
 }
