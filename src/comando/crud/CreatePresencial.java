@@ -7,9 +7,8 @@ package comando.crud;
 import DAO.DatabaseException;
 import Vigilancia.Presencial;
 import comando.Comando;
+import facade.VigilanciaFacade;
 import java.time.LocalDate;
-import repository.HistoricoRepository;
-import repository.PresencialRepository;
 
 /**
  *
@@ -17,8 +16,7 @@ import repository.PresencialRepository;
  */
 public class CreatePresencial implements Comando {
 
-    private final PresencialRepository presencialRepository = new PresencialRepository();
-    private final HistoricoRepository historicoRepository = new HistoricoRepository();
+    private final VigilanciaFacade vigilanciaFacade = new VigilanciaFacade();
 
     @Override
     public void executar() {
@@ -41,7 +39,7 @@ public class CreatePresencial implements Comando {
 
         try {
             // Se o guarda ja tem registro presencial, a ocorrência é vinculada a ele
-            Presencial presencial = presencialRepository.buscarPorCpfDoEnvolvido(cpf);
+            Presencial presencial = vigilanciaFacade.buscarPresencialPorCpf(cpf);
             if (presencial != null) {
                 Entrada.aviso("Guarda ja cadastrado: " + presencial.getPessoa().getNome()
                         + " - posto " + presencial.getPosto() + ". A ocorrência será vinculada a ele.");
@@ -55,12 +53,10 @@ public class CreatePresencial implements Comando {
                     return;
                 }
                 presencial = new Presencial(nome, cpf, posto);
-                presencialRepository.salvar(presencial);
+                vigilanciaFacade.salvarPresencial(presencial);
             }
 
-            // O alertar monta a ocorrência completa e gera o Historico
-            presencial.alertar(data, local, ocorrencia);
-            historicoRepository.salvarComOrigem(presencial);
+            vigilanciaFacade.registrarOcorrencia(presencial, data, local, ocorrencia);
 
             Entrada.sucesso("Ocorrência registrada com sucesso!\n\n" + presencial.getHistorico());
         } catch (IllegalArgumentException | DatabaseException e) {
